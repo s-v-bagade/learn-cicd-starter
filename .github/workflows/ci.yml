@@ -20,8 +20,9 @@ jobs:
 
       - name: unit-test
         run: go test ./... -cover
-
-    name: style
+ 
+  style:
+    name: Style
     runs-on: ubuntu-latest
 
     steps:
