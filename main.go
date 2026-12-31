@@ -7,6 +7,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
@@ -23,6 +25,11 @@ type apiConfig struct {
 
 //go:embed static/*
 var staticFiles embed.FS
+
+func sanitizeLogValue(val string) string {
+	replacer := strings.NewReplacer("\r", "", "\n", "")
+	return replacer.Replace(val)
+}
 
 func main() {
 	err := godotenv.Load(".env")
@@ -89,11 +96,11 @@ func main() {
 
 	router.Mount("/v1", v1Router)
 	srv := &http.Server{
-		Addr:    ":" + port,
-		Handler: router,
+		Addr:              ":" + port,
+		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	log.Printf("Serving on port: %s\n", sanitizeLogValue( port))
+	log.Printf("Serving on port: %s\n", sanitizeLogValue(port))
 	log.Fatal(srv.ListenAndServe())
 }
